@@ -1,0 +1,17 @@
+{
+  "name": "mmg-v4",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "MMG Geochemistry Assay and Sample Cost Calculator V4. Stage 1 technical preparation scaffold. Not deployed.",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc",
+    "test": "npm run build && node --test dist/tests/*.test.js",
+    "manifest": "node tools/manifest.mjs"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.0",
+    "@types/node": "^22.0.0"
+  }
+}

@@ -1,0 +1,43 @@
+# Stage 1 target topology. Not provisioned anywhere yet.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: mmg
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env}
+      POSTGRES_DB: mmg
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/migrations:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mmg -d mmg"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: { context: ., dockerfile: Dockerfile }
+    command: ["node", "dist/src/index.js"]
+    env_file: [.env]
+    depends_on:
+      db: { condition: service_healthy }
+    expose: ["8080"]
+
+  worker:
+    build: { context: ., dockerfile: Dockerfile }
+    command: ["node", "dist/src/worker.js"]
+    env_file: [.env]
+    depends_on:
+      db: { condition: service_healthy }
+
+  edge:
+    image: caddy:2-alpine
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddydata:/data
+    depends_on: [api]
+
+volumes:
+  pgdata:
+  caddydata:
